@@ -25,7 +25,8 @@
       "normalized_accepted": "2025-06-10",
       "normalized_published": "2025-06-18",
       "normalized_publisher": "American Chemical Society",
-      "normalized_journal": "ACS Catalysis"
+      "normalized_journal": "ACS Catalysis",
+      "abstract": null
     }
   },
   "acs_jacs_current_article.html": {
@@ -57,7 +58,8 @@
       "normalized_accepted": "2025-10-14",
       "normalized_published": "2025-11-10",
       "normalized_publisher": "American Chemical Society",
-      "normalized_journal": "Journal of the American Chemical Society"
+      "normalized_journal": "Journal of the American Chemical Society",
+      "abstract": null
     }
   },
   "aps_pra_current_article.html": {
@@ -87,7 +89,8 @@
       "normalized_accepted": "2025-03-25",
       "normalized_published": "2025-04-09",
       "normalized_publisher": "American Physical Society",
-      "normalized_journal": "Physical Review A"
+      "normalized_journal": "Physical Review A",
+      "abstract": null
     }
   },
   "aps_prb_current_article.html": {
@@ -116,7 +119,8 @@
       "normalized_accepted": "2025-05-21",
       "normalized_published": "2025-06-03",
       "normalized_publisher": "American Physical Society",
-      "normalized_journal": "Physical Review B"
+      "normalized_journal": "Physical Review B",
+      "abstract": null
     }
   },
   "elsevier_cleaner_current_article.html": {
@@ -144,7 +148,8 @@
       "normalized_accepted": "2025-06-16",
       "normalized_published": "2025-07-11",
       "normalized_publisher": "Elsevier",
-      "normalized_journal": "Journal of Cleaner Production"
+      "normalized_journal": "Journal of Cleaner Production",
+      "abstract": null
     }
   },
   "elsevier_trac_current_article.html": {
@@ -175,7 +180,8 @@
       "normalized_accepted": "2025-01-26",
       "normalized_published": "2025-02-03",
       "normalized_publisher": "Elsevier",
-      "normalized_journal": "TrAC Trends in Analytical Chemistry"
+      "normalized_journal": "TrAC Trends in Analytical Chemistry",
+      "abstract": null
     }
   },
   "nature_block_page.html": {
@@ -211,7 +217,8 @@
       "normalized_accepted": "2025-02-27",
       "normalized_published": "2025-03-27",
       "normalized_publisher": "Nature Portfolio",
-      "normalized_journal": "Scientific Reports"
+      "normalized_journal": "Scientific Reports",
+      "abstract": null
     }
   },
   "rsc_current_article.html": {
@@ -242,7 +249,8 @@
       "normalized_accepted": "2025-06-25",
       "normalized_published": "2025-06-26",
       "normalized_publisher": "The Royal Society of Chemistry",
-      "normalized_journal": "NJC (New Journal of Chemistry)"
+      "normalized_journal": "NJC (New Journal of Chemistry)",
+      "abstract": null
     }
   },
   "unsupported_article.html": {

@@ -125,6 +125,7 @@ def pub_cli(ctx, **kwargs):
 @click.option('--get_no_of_authors', is_flag=True, default=False, help='Include number of authors in the results')
 @click.option('--get_author_names', is_flag=True, default=False, help='Include author names in the results')
 @click.option('--get_affiliations', is_flag=True, default=False, help='Include affiliations in the results')
+@click.option('--get_abstract/--no_abstract', default=True, show_default=True, help='Include abstracts in the results')
 
 def pub_search_cli(**kwargs):
     """Pub search CLI"""
@@ -158,6 +159,7 @@ def pub_search_cli(**kwargs):
                     get_no_of_authors=kwargs['get_no_of_authors'],
                     get_author_names=kwargs['get_author_names'],
                     get_affiliations=kwargs['get_affiliations'],
+                    get_abstract=kwargs['get_abstract'],
                     **clean_dict)
 
             if kwargs['output']:

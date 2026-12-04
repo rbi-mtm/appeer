@@ -204,7 +204,7 @@ def commit_action_start(action):
 
         meta_brackets = f'[{meta.upper()}]'
 
-        if meta not in ['author_names', 'affiliations']:
+        if meta not in ['author_names', 'affiliations', 'abstract']:
             report += f'{meta_brackets:<{align}} {getattr(action, meta)}\n'
 
     for meta in ['author_names', 'affiliations']:
@@ -235,6 +235,9 @@ def commit_action_start(action):
 
         else:
             report += 'None\n'
+
+    if 'abstract' in metadata_list:
+        report += f'\n[ABSTRACT]\n\n{action.abstract}\n'
 
     return report
 

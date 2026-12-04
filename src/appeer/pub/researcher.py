@@ -60,6 +60,7 @@ class PubReSearcher:
                    get_no_of_authors=False,
                    get_author_names=False,
                    get_affiliations=False,
+                   get_abstract=True,
                    **kwargs):
         """
         Filter the ``pub`` table; store the results to ``self.filtered_pubs``
@@ -93,6 +94,9 @@ class PubReSearcher:
         get_affiliations : bool
             Include affiliations of the filtered entries to the result;
                 False by default
+        get_abstract : bool
+            Include abstracts of the filtered entries to the result;
+                True by default
 
         Keyword Arguments
         -----------------
@@ -128,6 +132,7 @@ class PubReSearcher:
                 get_no_of_authors=get_no_of_authors,
                 get_author_names=get_author_names,
                 get_affiliations=get_affiliations,
+                get_abstract=get_abstract,
                 **kwargs)
 
         self._search_performed = True

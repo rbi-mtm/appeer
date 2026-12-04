@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from appeer.parse.metadata import validate_metadata
 from appeer.parse.parsers.preparser import Preparser
 from appeer.parse.parsers import parser as parser_module
 from appeer.parse.parsers.ACS.parser_ACS_ANY_txt import Parser_ACS_ANY_txt
@@ -13,6 +14,7 @@ from appeer.parse.parsers.APS.parser_APS_ANY_txt import Parser_APS_ANY_txt
 from appeer.parse.parsers.ELS.parser_ELS_ANY_txt import Parser_ELS_ANY_txt
 from appeer.parse.parsers.NAT.parser_NAT_ANY_txt import Parser_NAT_ANY_txt
 from appeer.parse.parsers.RSC.parser_RSC_ANY_txt import Parser_RSC_ANY_txt
+from tests.support import fixture_record
 
 
 FIXTURES = Path(__file__).parent / 'fixtures'
@@ -57,7 +59,9 @@ def test_current_article_matrix(fixture_name, parser_class):
     assert parser.metadata == manifest['expected']
     assert parser.success
     assert parser.invalid_fields == []
-    assert parser.warnings == []
+    expected_warnings = ([] if manifest['expected']['abstract']
+                         else ['missing_abstract'])
+    assert parser.warnings == expected_warnings
     assert parser.provenance['raw_sha256'] == manifest['sha256']
     assert parser.provenance['parser'] == manifest['expected_parser']
     assert parser.provenance['package_version']
@@ -172,7 +176,7 @@ def test_chronology_anomaly_is_a_warning_not_a_parse_failure(tmp_path):
     parser = Parser_RSC_ANY_txt(str(anomalous))
 
     assert parser.success
-    assert parser.warnings == ['accepted_before_received']
+    assert parser.warnings == ['missing_abstract', 'accepted_before_received']
 
 
 def test_missing_affiliations_is_a_hard_failure(tmp_path):
@@ -187,6 +191,14 @@ def test_missing_affiliations_is_a_hard_failure(tmp_path):
     assert parser.author_names
     assert parser.affiliations is None
     assert 'affiliations' in parser.invalid_fields
+
+
+def test_non_text_abstract_is_a_hard_failure():
+    metadata = fixture_record('nature_current_article.html')
+
+    invalid, _ = validate_metadata(metadata | {'abstract': ['not', 'text']})
+
+    assert invalid == ['abstract']
 
 
 def test_git_provenance_is_resolved_from_the_package_repository(monkeypatch):

@@ -309,7 +309,7 @@ def parsing_report(parser):
 
         meta_brackets = f'[{meta.upper()}]'
 
-        if meta not in ['author_names', 'affiliations']:
+        if meta not in ['author_names', 'affiliations', 'abstract']:
             report += f'{meta_brackets:<{align}} {getattr(parser, meta)}\n'
 
     for meta in ['author_names', 'affiliations']:
@@ -345,6 +345,9 @@ def parsing_report(parser):
 
             else:
                 report += 'None\n'
+
+    if 'abstract' in parser.metadata_list:
+        report += f'\n[ABSTRACT]\n\n{parser.abstract}\n'
 
     return report
 

@@ -21,6 +21,13 @@ PUBLICATION_FIELDS = (
     'normalized_published',
     'normalized_publisher',
     'normalized_journal',
+    'abstract',
+)
+
+# Fields that may legitimately be absent from a publication; a missing
+# optional field is recorded as a ``missing_<field>`` warning, not an error.
+OPTIONAL_FIELDS = (
+    'abstract',
 )
 
 PROVENANCE_FIELDS = (
@@ -96,7 +103,10 @@ def validate_metadata(metadata):
 
     for field in PUBLICATION_FIELDS:
         if metadata.get(field) in (None, '', [], ()):
-            invalid.append(field)
+            if field in OPTIONAL_FIELDS:
+                warnings.append(f'missing_{field}')
+            else:
+                invalid.append(field)
 
     text_fields = set(PUBLICATION_FIELDS) - {
         'no_of_authors', 'author_names', 'affiliations'}

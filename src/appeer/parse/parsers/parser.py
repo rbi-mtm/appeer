@@ -13,7 +13,11 @@ from pathlib import Path
 from appeer import __version__
 from appeer.general import utils as _utils
 from appeer.parse.default_metadata import default_metadata
-from appeer.parse.metadata import normalize_known, validate_metadata
+from appeer.parse.metadata import (
+    OPTIONAL_FIELDS,
+    normalize_known,
+    validate_metadata,
+)
 from appeer.parse.parsers import soup_utils
 
 
@@ -38,6 +42,8 @@ class Parser(abc.ABC):
         cls._define_metadata_list()
         for field in cls.metadata_list:
             if field in ('normalized_publisher', 'normalized_journal'):
+                continue
+            if field in OPTIONAL_FIELDS:
                 continue
             if not isinstance(cls.__dict__.get(field), functools.cached_property):
                 raise NotImplementedError(
@@ -78,6 +84,17 @@ class Parser(abc.ABC):
     @functools.cached_property
     def normalized_journal(self):
         return normalize_known(self.journal, self._publisher_journals)
+
+    @functools.cached_property
+    def abstract(self):
+        """Abstract as plain text; ``None`` until a parser implements it.
+
+        Paragraphs are separated by a blank line and whitespace inside each
+        paragraph is collapsed. Inline markup such as sub- and superscripts
+        is flattened to its text.
+        """
+
+        return None
 
     @functools.cached_property
     def metadata(self):

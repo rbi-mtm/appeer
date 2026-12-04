@@ -114,6 +114,7 @@ class Parses(ActionTable,
             'normalized_published': None,
             'normalized_publisher': None,
             'normalized_journal': None,
+            'abstract': None,
             'parser': None,
             'raw_sha256': None,
             'package_version': None,
@@ -152,6 +153,7 @@ class Parses(ActionTable,
             'normalized_accepted',
             'normalized_published',
             'normalized_publisher', 'normalized_journal',
+            'abstract',
             'parser', 'success', 'status', 'committed'
             )
 
@@ -378,6 +380,17 @@ class Parses(ActionTable,
 
                 self._cur.execute("""
                 UPDATE parses SET normalized_journal = ? WHERE label = ? AND action_index = ?
+                """, (new_value, label, action_index))
+
+                self._con.commit()
+
+            case 'abstract':
+
+                if not isinstance(new_value, str):
+                    raise ValueError(f'Cannot update the "parses" table. Invalid abstract={new_value} given; must be a string')
+
+                self._cur.execute("""
+                UPDATE parses SET abstract = ? WHERE label = ? AND action_index = ?
                 """, (new_value, label, action_index))
 
                 self._con.commit()

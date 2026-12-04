@@ -77,6 +77,7 @@ def get_registered_tables():
                  'normalized_published',
                  'normalized_publisher',
                  'normalized_journal',
+                 'abstract',
                  'parser',
                  'raw_sha256',
                  'package_version',
@@ -124,6 +125,7 @@ def get_registered_tables():
                  'normalized_published',
                  'normalized_publisher',
                  'normalized_journal',
+                 'abstract',
                  'raw_sha256',
                  'parser',
                  'package_version',
@@ -152,6 +154,7 @@ def get_registered_tables():
                  'normalized_published',
                  'normalized_publisher',
                  'normalized_journal',
+                 'abstract',
                  'raw_sha256',
                  'parser',
                  'package_version',
@@ -191,7 +194,7 @@ def get_table_schemas():
                 definition += f" CHECK ({column} IN ('I', 'W', 'R', 'E', 'X'))"
             if column == 'no_of_authors':
                 definition += ' CHECK (no_of_authors > 0)'
-            if table == 'pub' and column != 'git_revision':
+            if table == 'pub' and column not in ('git_revision', 'abstract'):
                 definition += ' NOT NULL'
             definitions.append(definition)
 

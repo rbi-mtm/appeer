@@ -77,6 +77,14 @@ def test_cli_pipeline_commits_only_complete_successful_parses(tmp_path):
     assert payload[0]['author_names'] == [
         'Aiping Deng', 'Fangli Xiong', 'Qiuping Ren']
 
+    without_abstract = tmp_path / 'without-abstract.json'
+    searched = runner.invoke(appeer_cli, [
+        'pub', 'search', '--no_abstract', '--output', str(without_abstract),
+    ])
+    assert searched.exit_code == 0, searched.output
+    trimmed = json.loads(without_abstract.read_text(encoding='utf-8'))
+    assert trimmed[0]['abstract'] is None
+
 
 def test_parse_preparation_failure_stops_logger(monkeypatch):
     runner = CliRunner()

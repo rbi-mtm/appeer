@@ -60,6 +60,18 @@ def test_pub_duplicate_handling_and_json_boundary(tmp_path):
     database.close()
 
 
+def test_publication_without_abstract_is_stored_with_warning(tmp_path):
+    database = PubDB(db_path=tmp_path / 'pub.db')
+    database.create_database()
+    metadata = nature_metadata() | {'abstract': None}
+
+    assert database.pub.add_entry(**metadata) == (False, True)
+    stored = database.pub.get_pub(metadata['doi'])
+    assert stored.abstract is None
+    assert stored.warnings == ['missing_abstract']
+    database.close()
+
+
 def test_failed_pub_write_rolls_back(tmp_path):
     database = PubDB(db_path=tmp_path / 'pub.db')
     database.create_database()

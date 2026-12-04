@@ -48,8 +48,9 @@ FilteredPub = namedtuple(typename='FilteredPub',
         'no_of_authors',
         'author_names',
         'affiliations',
+        'abstract',
         'warnings'],
-        defaults=[None, None, None, None, None, None]
+        defaults=[None, None, None, None, None, None, None]
         )
 
 class Pub(Table,
@@ -576,6 +577,7 @@ class Pub(Table,
                    get_no_of_authors=False,
                    get_author_names=False,
                    get_affiliations=False,
+                   get_abstract=True,
                    **kwargs):
         """
         Filter the ``pub`` table and retrieve the results
@@ -610,6 +612,9 @@ class Pub(Table,
         get_affiliations : bool
             Include affiliations of the filtered entries to the result;
                 False by default
+        get_abstract : bool
+            Include abstracts of the filtered entries to the result;
+                True by default
 
         Keyword Arguments
         -----------------
@@ -690,6 +695,11 @@ class Pub(Table,
 
         if get_affiliations:
             query += ',\naffiliations'
+        else:
+            query += ',\nNULL'
+
+        if get_abstract:
+            query += ',\nabstract'
         else:
             query += ',\nNULL'
 
