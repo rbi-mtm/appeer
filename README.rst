@@ -178,17 +178,136 @@ Dates may be written as ``YYYY``, ``YYYY-MM``, or ``YYYY-MM-DD``. Searches can
 also be filtered by publisher, journal, publication type, acceptance date, and
 publication date.
 
-Input files
------------
+Adding a new publisher
+----------------------
 
-``appeer scrape`` accepts:
+Each supported publisher has one parser, which handles all of its journals
+(journal code ``ANY``). The steps below add a hypothetical publisher with the
+code ``XYZ``; use a short, unique, upper-case code. Paths are relative to
+``src/appeer``.
 
-* a text file containing one URL or DOI per line;
-* a Publish or Perish JSON export containing article URLs.
+1. **Collect sample pages.** Save a few current article pages from different
+   journals of the publisher, e.g. with ``appeer scrape`` or from the browser
+   (see `Parsing local files`_). Find where each field is stated in the HTML;
+   ``citation_*`` and ``dc.*`` meta tags and JSON-LD are the most stable
+   sources.
 
-Only complete, valid publication records are added to search results. Unusual
-or incomplete records remain available for review without affecting summary
-statistics.
+2. **Register the publisher name.** Add an entry to
+   ``parse/parsers/publishers_index.json``:
+
+   .. code:: json
+
+      "XYZ": {
+          "web": "www.xyz-journals.org",
+          "normalized_name": "XYZ Publishing",
+          "name_variants": ["XYZ Publishing", "XYZ Publishing Ltd"]
+      }
+
+   The publisher name found on a page must match one of ``name_variants``
+   (ignoring case and whitespace), otherwise parsing fails.
+
+3. **List the journals.** Create the package directory
+   ``parse/parsers/XYZ/`` with an empty ``__init__.py`` and an
+   ``XYZ_journals.json`` with one entry per journal:
+
+   .. code:: json
+
+      {
+          "XYZ_0": {
+              "normalized_name": "Journal of Examples",
+              "name_variants": ["Journal of Examples", "J. Examples"]
+          }
+      }
+
+   Articles from journals missing from this file fail to parse, because the
+   normalized journal name is required. To generate the file from a text file
+   with one journal name per line, run:
+
+   .. code:: shell
+
+      python parse/parsers/templates/make_PUBLISHER_journals.py XYZ journals.txt \
+          > parse/parsers/XYZ/XYZ_journals.json
+
+   Then add other spellings found on article pages to ``name_variants``.
+
+4. **Write the parser.** Copy
+   ``parse/parsers/templates/parser_PUBLISHER_JOURNAL_txt.py`` to
+   ``parse/parsers/XYZ/parser_XYZ_ANY_txt.py`` and replace ``PUBLISHER`` and
+   ``JOURNAL`` with ``XYZ`` and ``ANY``. The module and class names must
+   follow this pattern exactly. ``parse/parsers/NAT/parser_NAT_ANY_txt.py`` is
+   a complete example:
+
+   .. code:: python
+
+      class Parser_XYZ_ANY_txt(Parser,
+              publisher_code='XYZ', journal_code='ANY', data_type='txt'):
+
+          @staticmethod
+          def check_publisher_journal(input_data, parser='html.parser'):
+              # Return (True, None) only for XYZ article pages
+              ...
+
+          @functools.cached_property
+          def doi(self):
+              ...
+
+   * ``check_publisher_journal`` decides whether a page belongs to this
+     publisher. Make it strict, so that it does not claim other publishers'
+     pages or non-article pages.
+   * Implement every field as a ``functools.cached_property``: ``doi``,
+     ``publisher``, ``journal``, ``title``, ``publication_type``,
+     ``author_names``, ``no_of_authors``, ``affiliations``, ``received``,
+     ``accepted``, ``published`` and the three ``normalized_*`` dates. Return
+     ``None`` when a value cannot be found; never guess.
+   * ``normalized_publisher`` and ``normalized_journal`` are provided by the
+     base class from the JSON files above.
+   * ``abstract`` is optional. Without it, parses succeed with a
+     ``missing_abstract`` warning. To extract it, find the abstract container
+     and return ``block_text(container)``.
+   * Reusable helpers for meta tags, JSON-LD, authors and dates are in
+     ``parse/parsers/structured.py`` and ``parse/parsers/date_utils.py``.
+
+5. **Make the parser discoverable.** Add the publisher to
+   ``parse/parsers/implemented_parsers.json``, which lists the parsers tried
+   for every input file:
+
+   .. code:: json
+
+      "XYZ": {
+          "web": "www.xyz-journals.org",
+          "publisher_full_name": "XYZ Publishing",
+          "journal": "ANY",
+          "journal_full_name": "Any",
+          "dtype": "txt",
+          "description": "Any current XYZ Publishing journal"
+      }
+
+   At this point ``appeer parse -F`` works on saved XYZ pages.
+
+6. **Enable scraping (optional).** For ``appeer scrape`` to download XYZ
+   pages:
+
+   * map the domain to the publisher in
+     ``scrape/strategies/DSM.json`` with ``"strategy_code": "html"``;
+   * add the domain to ``SUPPORTED_HOSTS`` in ``scrape/request.py``;
+   * extend ``Request._is_article_response`` in ``scrape/request.py`` with a
+     check that a downloaded page is an XYZ article (DOI prefix and
+     publisher name).
+
+7. **Add tests.** Put a reduced copy of a real article page in
+   ``tests/fixtures/``, keeping only the parts the parser reads. Record its
+   source URL, retrieval time, SHA-256 hash and expected metadata in
+   ``tests/fixtures/manifest.json``, checking the expected values against the
+   published article. Then add the fixture to ``test_current_article_matrix``
+   and ``test_preparser_routes_new_publishers`` in ``tests/test_parsers.py``.
+
+8. **Verify.** Run the offline test suite and parse your sample pages:
+
+   .. code:: shell
+
+      python -m pip install -e '.[test]'
+      pytest -q
+      appeer parse -F samples/*.html
 
 Help
 ----
