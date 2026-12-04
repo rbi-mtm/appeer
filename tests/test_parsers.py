@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
 
 from appeer.parse.metadata import validate_metadata
 from appeer.parse.parsers.preparser import Preparser
@@ -14,6 +15,7 @@ from appeer.parse.parsers.APS.parser_APS_ANY_txt import Parser_APS_ANY_txt
 from appeer.parse.parsers.ELS.parser_ELS_ANY_txt import Parser_ELS_ANY_txt
 from appeer.parse.parsers.NAT.parser_NAT_ANY_txt import Parser_NAT_ANY_txt
 from appeer.parse.parsers.RSC.parser_RSC_ANY_txt import Parser_RSC_ANY_txt
+from appeer.parse.parsers.structured import block_text
 from tests.support import fixture_record
 
 
@@ -193,12 +195,41 @@ def test_missing_affiliations_is_a_hard_failure(tmp_path):
     assert 'affiliations' in parser.invalid_fields
 
 
+def test_missing_abstract_is_a_warning_not_a_parse_failure(tmp_path):
+    source = (FIXTURES / 'nature_current_article.html').read_text(encoding='utf-8')
+    no_abstract = tmp_path / 'no-abstract.html'
+    no_abstract.write_text(source.replace('id="Abs1-content"', 'id="Sec1-content"'),
+                           encoding='utf-8')
+
+    parser = Parser_NAT_ANY_txt(str(no_abstract))
+
+    assert parser.success
+    assert parser.abstract is None
+    assert parser.warnings == ['missing_abstract']
+
+
 def test_non_text_abstract_is_a_hard_failure():
     metadata = fixture_record('nature_current_article.html')
 
     invalid, _ = validate_metadata(metadata | {'abstract': ['not', 'text']})
 
     assert invalid == ['abstract']
+
+
+def test_block_text_keeps_paragraphs_and_flattens_inline_markup():
+    soup = BeautifulSoup(
+        '<div id="abstract">'
+        '<h3>Background</h3>'
+        '<p>CO<sub>2</sub> uptake   in\n <i>vitro</i>.</p>'
+        '<ul><li>First <p>nested</p></li><li>Second</li></ul>'
+        '<p> </p>'
+        '</div>', 'html.parser')
+
+    assert block_text(soup.find(id='abstract')) == (
+        'Background\n\nCO2 uptake in vitro.\n\nFirst nested\n\nSecond')
+    assert block_text(BeautifulSoup('<div>Plain text</div>',
+                                    'html.parser').div) == 'Plain text'
+    assert block_text(None) is None
 
 
 def test_git_provenance_is_resolved_from_the_package_repository(monkeypatch):

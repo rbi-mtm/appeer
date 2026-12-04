@@ -6,6 +6,7 @@ from appeer.parse.metadata import normalize_doi, normalize_whitespace
 from appeer.parse.parsers.parser import Parser
 from appeer.parse.parsers import soup_utils
 from appeer.parse.parsers.structured import (
+    block_text,
     citation_authors,
     first_meta,
     history_date,
@@ -103,3 +104,13 @@ class Parser_NAT_ANY_txt(Parser,
     def normalized_published(self):
         value = self.published[:10] if self.published else None
         return normalize_date(value)
+
+    @functools.cached_property
+    def abstract(self):
+        """Return the first abstract section shown on the article page.
+
+        The ``dc.description`` meta tag is not used because it may be a
+        truncated or editorial summary rather than the abstract itself.
+        """
+
+        return block_text(self._input_data.find(id='Abs1-content'))

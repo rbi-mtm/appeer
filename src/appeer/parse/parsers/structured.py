@@ -271,3 +271,38 @@ def labelled_date_in_text(soup, label):
     )
     match = pattern.search(soup.get_text(' ', strip=True))
     return normalize_whitespace(match.group(1)) if match else None
+
+
+ABSTRACT_BLOCKS = ('p', 'h3', 'h4', 'li')
+
+
+def block_text(container, blocks=ABSTRACT_BLOCKS):
+    """Return the plain text of an HTML container, one paragraph per block.
+
+    Each outermost ``blocks`` element becomes one paragraph whose whitespace
+    is collapsed; paragraphs are separated by a blank line. Inline markup is
+    flattened to its text. A container without block elements is returned
+    as a single paragraph.
+    """
+
+    if container is None:
+        return None
+    elements = [element for element in container.find_all(blocks)
+                if not _inside_block(element, container, blocks)]
+    paragraphs = [normalize_whitespace(element.get_text())
+                  for element in elements]
+    if not elements:
+        paragraphs = [normalize_whitespace(container.get_text())]
+    paragraphs = [paragraph for paragraph in paragraphs if paragraph]
+    return '\n\n'.join(paragraphs) or None
+
+
+def _inside_block(element, container, blocks):
+    """Return whether *element* is nested in another block of *container*."""
+
+    for parent in element.parents:
+        if parent is container:
+            return False
+        if parent.name in blocks:
+            return True
+    return False

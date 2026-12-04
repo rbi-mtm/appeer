@@ -47,6 +47,7 @@ def test_cli_pipeline_commits_only_complete_successful_parses(tmp_path):
     with JobsDB() as jobs:
         actions = jobs.parses.get_actions_by_label('pipeline_parse')
         assert [action.success for action in actions] == ['T', 'F']
+        assert actions[0].abstract.startswith('Catheter-related infections')
         assert actions[1].title.startswith('Chlorhexidine solutions')
         assert 'doi' in json.loads(actions[1].invalid_fields)
         assert actions[1].raw_sha256
@@ -64,6 +65,8 @@ def test_cli_pipeline_commits_only_complete_successful_parses(tmp_path):
         assert rows[0].doi == '10.1038/s41598-025-92476-w'
         assert rows[0].raw_sha256
         assert rows[0].parser == 'Parser_NAT_ANY_txt'
+        assert rows[0].abstract.endswith(
+            '\n\nPROSPERO registration number: CRD42024507163.')
 
     output = tmp_path / 'publications.json'
     searched = runner.invoke(appeer_cli, [
@@ -74,6 +77,7 @@ def test_cli_pipeline_commits_only_complete_successful_parses(tmp_path):
     payload = json.loads(output.read_text(encoding='utf-8'))
     assert len(payload) == 1
     assert payload[0]['doi'] == '10.1038/s41598-025-92476-w'
+    assert payload[0]['abstract'] == rows[0].abstract
     assert payload[0]['author_names'] == [
         'Aiping Deng', 'Fangli Xiong', 'Qiuping Ren']
 
