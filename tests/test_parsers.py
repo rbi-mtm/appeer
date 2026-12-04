@@ -16,6 +16,10 @@ from appeer.parse.parsers.ELS.parser_ELS_ANY_txt import Parser_ELS_ANY_txt
 from appeer.parse.parsers.NAT.parser_NAT_ANY_txt import Parser_NAT_ANY_txt
 from appeer.parse.parsers.RSC.parser_RSC_ANY_txt import Parser_RSC_ANY_txt
 from appeer.parse.parsers.structured import block_text
+from appeer.parse.parsers.templates.make_PUBLISHER_journals import make_journals
+from appeer.parse.parsers.templates.parser_PUBLISHER_JOURNAL_txt import (
+    Parser_PUBLISHER_JOURNAL_txt,
+)
 from tests.support import fixture_record
 
 
@@ -249,3 +253,22 @@ def test_git_provenance_is_resolved_from_the_package_repository(monkeypatch):
     assert observed['command'][:2] == ['git', '-C']
     assert Path(observed['command'][2]) == Path(__file__).parents[1]
     assert observed['command'][3:] == ['rev-parse', '--verify', 'HEAD']
+
+
+def test_parser_template_satisfies_the_parser_contract():
+    fixture = str(FIXTURES / 'nature_current_article.html')
+
+    parser = Parser_PUBLISHER_JOURNAL_txt(fixture)
+
+    assert Parser_PUBLISHER_JOURNAL_txt.check_publisher_journal(fixture) == (
+        False, None)
+    assert parser.abstract is None
+    assert not parser.success
+
+
+def test_journals_template_builds_normalized_index():
+    assert make_journals('XYZ', ['Journal of "Examples"', 'Letters']) == {
+        'XYZ_0': {'normalized_name': 'Journal of "Examples"',
+                  'name_variants': ['Journal of "Examples"']},
+        'XYZ_1': {'normalized_name': 'Letters', 'name_variants': ['Letters']},
+    }

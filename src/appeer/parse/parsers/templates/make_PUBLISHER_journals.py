@@ -1,32 +1,45 @@
-# pylint: skip-file
+"""Print a <PUBLISHER>_journals.json file from a list of journal names.
 
-# Example script to print a PUBLISHER_journals.json file
-# The list of journals should be given in PUBLISHER_journals_list.txt
-# with each journal written in a new line
+Usage:
 
-with open('PUBLISHER_journals_list.txt', 'r') as f:
-    lines = f.readlines()
+    python make_PUBLISHER_journals.py XYZ journals.txt > XYZ_journals.json
 
-res = '{\n'
+``journals.txt`` contains one journal name per line. Each journal gets one
+name variant, its own name; add other spellings found on article pages to
+``name_variants`` by hand.
 
-for i, line in enumerate(lines):
+"""
 
-    line = line.rstrip('\n')
+import json
+import sys
 
-    res += '\n'
 
-    res += f'\t"PUBLISHER_{i}":' + '\n\n\t\t{\n\n' + '\t\t"normalized_name":\t' + f'"{line}"' + ',\n'
+def make_journals(publisher_code, names):
+    """Return the journals index for ``publisher_code`` as a dict."""
 
-    res += '\t\t"name_variants":\t[\n'
+    return {
+        f'{publisher_code}_{index}': {
+            'normalized_name': name,
+            'name_variants': [name],
+        }
+        for index, name in enumerate(names)
+    }
 
-    res += f'\t\t\t\t\t"{line}"\n'
 
-    res += '\t\t\t\t\t]\n'
+def main():
+    """Print the journals index built from the command-line arguments."""
 
-    res += '\t\t},\n'
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
 
-res = res[0:-2]
+    publisher_code, list_path = sys.argv[1:]
+    with open(list_path, encoding='utf-8') as list_file:
+        names = [' '.join(line.split()) for line in list_file]
+    names = list(dict.fromkeys(name for name in names if name))
 
-res += '\n\n}'
+    print(json.dumps(make_journals(publisher_code, names),
+                     ensure_ascii=False, indent=4))
 
-print(res)
+
+if __name__ == '__main__':
+    main()
