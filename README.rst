@@ -27,26 +27,8 @@ mode, so that changes to the source code take effect without reinstalling:
 ``appeer init`` asks where to store its data; press Enter to keep the default
 directory.
 
-Quick start
------------
-
-Create a text file containing one article URL or DOI per line:
-
-.. code:: text
-
-   10.1039/D3OB00424D
-   https://www.nature.com/articles/s41598-025-92476-w
-
-Then collect, process, and save the publication data:
-
-.. code:: shell
-
-   appeer scrape publications.txt
-   appeer parse
-   appeer commit
-
-Full example: two Nature articles
----------------------------------
+Example: two Nature articles
+----------------------------
 
 This example goes from article URLs to a JSON file with the metadata of two
 *Scientific Reports* articles. Create ``nature.txt`` with one URL or DOI per
